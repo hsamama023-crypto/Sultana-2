@@ -1,1 +1,69 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Sultana's Cosmetics</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}body{background:#f0f2f5;padding:14px}
+.box{background:#111;color:#fff;padding:16px;border-radius:14px;max-width:600px;margin:0 auto;border:2px solid #f85606}
+input,textarea,select{background:#222;color:#fff;border:1px solid #444;padding:12px;border-radius:8px;width:100%;margin:5px 0;font-size:14px;outline:none}
+input:focus,textarea:focus{border-color:#f85606}
+input[readonly]{background:#0f281f !important;color:#00ff88 !important;border-color:#00ff88 !important}
+button{cursor:pointer;border:none;border-radius:8px;padding:12px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center}
+.card{background:#1a1a1a;border-radius:10px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.card img{width:60px;height:60px;object-fit:cover;border-radius:8px}
+</style></head><body>
+<div id="loginBox" class="box" style="margin-top:80px;text-align:center">
+<h2>🔐 Sultana's Admin</h2><p style="color:#aaa;font-size:13px;margin:8px 0">Sirf Admin ke liye - Customer yahan nahi aa sakta</p>
+<input type="password" id="adminPass" placeholder="Password likho" autocomplete="current-password">
+<button onclick="doLogin()" style="width:100%;background:#f85606;color:#fff;margin-top:8px">🔓 Login</button>
+<p style="font-size:11px;color:#888;margin-top:10px">Password: sultana 0827<br><a href="index.html" style="color:#f85606">← Wapis Shop pe jao</a></p>
+</div>
+<div id="mainBox" class="box" style="display:none">
+<div class="top"><h3>🔓 Admin Panel - Sultana's</h3><button onclick="window.location.href='index.html'" style="background:#fff;color:#000;padding:8px 14px">Shop Dekho →</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px">
+<input value="923080078729" readonly><input value="https://wa.me/923080078729" readonly>
+</div>
+<p style="font-size:11px;color:#00ff88;margin-top:4px">✅ Fixed Admin: 923080078729 | Products auto-save honge</p>
+<h4 style="margin-top:14px;color:#f85606">📦 Add Product</h4>
+<input id="pName" placeholder="Product Name - e.g Desi Shampoo 200ML" autocomplete="off">
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+<input id="pPrice" type="number" placeholder="Price 350" inputmode="numeric"><input id="pOldPrice" type="number" placeholder="Old 438" inputmode="numeric"><input id="pSold" placeholder="Sold - e.g 2k">
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+<input id="pCat" placeholder="Category - Shampoo / Hair Oil / Combo" autocomplete="off"><input id="pRating" placeholder="Rating 4.9" inputmode="decimal"><input id="pReviews" placeholder="Reviews 850" inputmode="numeric">
+</div>
+<input type="file" id="pFile" accept="image/*" multiple>
+<div id="pv" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
+<div style="display:flex;gap:6px"><button onclick="saveProduct()" style="flex:1;background:#f85606;color:#fff">✅ Add LIVE</button><button onclick="clearForm()" style="background:#333;color:#fff">Clear</button></div>
+<h4 style="margin-top:16px;color:#00e5c0">⏰ Flash Timing</h4>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#1e1e1e;padding:8px;border-radius:8px">
+<input id="flashH" type="number" placeholder="Hours" inputmode="numeric"><input id="flashM" type="number" placeholder="Min" inputmode="numeric"><input id="flashS" type="number" placeholder="Sec" inputmode="numeric"></div>
+<h4 style="margin-top:14px">🎨 Banners</h4>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input id="bn1Title" placeholder="Banner1 Title"><input id="bn1Sub" placeholder="Banner1 Sub"><input id="bn2Title" placeholder="Banner2 Title"><input id="bn2Sub" placeholder="Banner2 Sub"><input id="bn3Title" placeholder="Banner3 Title"><input id="bn3Sub" placeholder="Banner3 Sub"></div>
+<button onclick="saveSettings()" style="width:100%;background:#00b578;color:#fff;margin-top:10px">💾 SAVE ALL SETTINGS</button>
+<button onclick="resetAll()" style="width:100%;background:#333;color:#ff5555;margin-top:8px">⚠️ Sab Reset Karo (Default Products Wapis Lao)</button>
+<h4 style="margin-top:14px">📋 Manage - <span id="countLabel"></span></h4>
+<div id="adminList" style="max-height:300px;overflow-y:auto;background:#1a1a1a;border-radius:8px;padding:8px;margin-top:6px"></div>
+<p style="font-size:11px;color:#888;margin-top:12px;text-align:center">Tip: Product add karne ke baad <b>index.html</b> kholo, wahan khud aa jayega. Dobara load karne pe gayab nahi hoga.</p>
+</div>
+<script>
+const ADMIN_PASS="sultana 0827";
+let gadgets=JSON.parse(localStorage.getItem('sultanaProducts')||'[]');
+let tempImgs=[];
+function sanitize(s){if(!s) return ''; return String(s).replace(/[<>"'`]/g,'').trim().substring(0,120);}
+function escHtml(s){let d=document.createElement('div'); d.innerText=String(s||''); return d.innerHTML;}
+function doLogin(){let p=document.getElementById('adminPass').value; if(p===ADMIN_PASS){document.getElementById('loginBox').style.display='none'; document.getElementById('mainBox').style.display='block'; loadSettings(); renderAdminList();} else {alert('❌ Ghalat Password!');}}
+document.getElementById('adminPass').addEventListener('keydown',(e)=>{if(e.key==='Enter') doLogin();});
+function compressImage(f){return new Promise(res=>{let r=new FileReader(); r.onload=e=>{let img=new Image(); img.onload=()=>{let c=document.createElement('canvas'); let max=1000; let w=img.width,h=img.height; if(w>h){if(w>max){h*=max/w; w=max;}} else {if(h>max){w*=max/h; h=max;}} c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.75));}; img.src=e.target.result;}; r.readAsDataURL(f);});}
+document.getElementById('pFile').addEventListener('change',async e=>{let files=[...e.target.files].slice(0,5); tempImgs=[]; document.getElementById('pv').innerHTML='Loading...'; for(let f of files){tempImgs.push(await compressImage(f));} document.getElementById('pv').innerHTML=tempImgs.map(d=>`<img src="${d}" style="width:60px;height:60px;object-fit:cover;border-radius:8px">`).join('');});
+function saveProduct(){let n=sanitize(document.getElementById('pName').value); let pr=document.getElementById('pPrice').value; if(!n||!pr){alert('Naam aur Price lazmi hai!'); return;} if(tempImgs.length==0){alert('Photo select karo!'); return;} gadgets.unshift({name:n,price:parseInt(pr),oldPrice:parseInt(document.getElementById('pOldPrice').value)||parseInt(pr),cat:sanitize(document.getElementById('pCat').value)||'Shampoo',rating:sanitize(document.getElementById('pRating').value)||'4.9',reviews:sanitize(document.getElementById('pReviews').value)||'100',sold:sanitize(document.getElementById('pSold').value)||'1k',img:tempImgs[0],imgs:tempImgs}); localStorage.setItem('sultanaProducts',JSON.stringify(gadgets)); renderAdminList(); clearForm(); alert('✅ LIVE! Ab Shop pe check karo - index.html kholo');}
+function clearForm(){['pName','pPrice','pOldPrice','pSold','pCat','pRating','pReviews'].forEach(id=>document.getElementById(id).value=''); document.getElementById('pFile').value=''; document.getElementById('pv').innerHTML=''; tempImgs=[];}
+function renderAdminList(){let el=document.getElementById('adminList'); document.getElementById('countLabel').innerText=gadgets.length+' products'; el.innerHTML=gadgets.map((g,i)=>`<div class="card"><img src="${g.img||g.imgs?.[0]||''}"><div style="flex:1"><div style="font-size:13px;font-weight:700">${escHtml(g.name)}</div><div style="font-size:12px;color:#aaa">Rs.${g.price} • ${escHtml(g.cat)} • ⭐ ${escHtml(g.rating)}</div></div><button onclick="deleteProd(${i})" style="background:#ff4444;color:#fff;padding:8px 10px">Delete</button></div>`).join('')||'No products';}
+function deleteProd(i){if(confirm('Delete karna hai? Ye wapis nahi aayega.')){gadgets.splice(i,1); localStorage.setItem('sultanaProducts',JSON.stringify(gadgets)); renderAdminList();}}
+function loadSettings(){document.getElementById('flashH').value=localStorage.getItem('flashH')||2; document.getElementById('flashM').value=localStorage.getItem('flashM')||59; document.getElementById('flashS').value=localStorage.getItem('flashS')||59; document.getElementById('bn1Title').value=localStorage.getItem('bn1Title')||'UPTO 20% OFF'; document.getElementById('bn1Sub').value=localStorage.getItem('bn1Sub')||'Desi Shampoo & Hair Oil'; document.getElementById('bn2Title').value=localStorage.getItem('bn2Title')||'FREE DELIVERY'; document.getElementById('bn2Sub').value=localStorage.getItem('bn2Sub')||'Combo Rs.2499 par'; document.getElementById('bn3Title').value=localStorage.getItem('bn3Title')||'100% HERBAL'; document.getElementById('bn3Sub').value=localStorage.getItem('bn3Sub')||'No Chemicals - Pure Natural';}
+function saveSettings(){localStorage.setItem('flashH',document.getElementById('flashH').value||2); localStorage.setItem('flashM',document.getElementById('flashM').value||59); localStorage.setItem('flashS',document.getElementById('flashS').value||59); localStorage.setItem('bn1Title',sanitize(document.getElementById('bn1Title').value)); localStorage.setItem('bn1Sub',sanitize(document.getElementById('bn1Sub').value)); localStorage.setItem('bn2Title',sanitize(document.getElementById('bn2Title').value)); localStorage.setItem('bn2Sub',sanitize(document.getElementById('bn2Sub').value)); localStorage.setItem('bn3Title',sanitize(document.getElementById('bn3Title').value)); localStorage.setItem('bn3Sub',sanitize(document.getElementById('bn3Sub').value)); alert('✅ Saved! Ab Shop pe jao, banner change ho gaya hoga.');}
+function resetAll(){if(confirm('Sab delete karke default 6 products wapis laun?')){localStorage.removeItem('sultanaProducts'); location.reload();}}
+</script></body></html>
